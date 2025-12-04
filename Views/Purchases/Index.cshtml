@@ -1,0 +1,60 @@
+@model IEnumerable<TicketingApp.Models.Purchase>
+@{
+    var ev = ViewBag.Event as Event;
+    ViewData["Title"] = ev is null ? "Purchases" : $"Purchases · {ev.Title}";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+@if (ev != null)
+{
+    <div class="mb-3">
+        <div><strong>Event:</strong> @ev.Title</div>
+        <div><strong>Date:</strong> @ev.Date.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div>
+        <div><strong>Price:</strong> @ev.TicketPrice.ToString("C")</div>
+        <div><strong>Available:</strong> @ev.AvailableTickets</div>
+    </div>
+
+    <div class="mb-3 d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Create" asp-route-eventId="@ev.Id">New Purchase</a>
+        <a class="btn btn-secondary" asp-controller="Events" asp-action="Index">Back to Events</a>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No purchases yet for this event.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Guest</th>
+            <th class="text-end">Qty</th>
+            <th class="text-end">Total</th>
+            <th>Purchased</th>
+            <th class="text-end">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>
+                    <div>@p.GuestName</div>
+                    <small class="text-muted">@p.GuestEmail</small>
+                </td>
+                <td class="text-end">@p.Quantity</td>
+                <td class="text-end">@p.TotalCost.ToString("C")</td>
+                <td>@p.PurchaseDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-info">Details</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

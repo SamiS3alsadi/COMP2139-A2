@@ -1,0 +1,9 @@
+@model TicketingApp.Models.Event
+@{ ViewData["Title"] = "Delete Event"; }
+<h2>Delete Event</h2>
+<p>Are you sure you want to delete <b>@Model.Title</b>?</p>
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button class="btn btn-danger" type="submit">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

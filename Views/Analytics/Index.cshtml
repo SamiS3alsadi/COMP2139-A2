@@ -1,0 +1,113 @@
+@{
+    ViewData["Title"] = "Organizer Analytics";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Organizer Analytics</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Ticket Sales by Category</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesByCategoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Revenue per Month</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">Top 5 Best-Selling Events</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped" id="topEventsTable">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Tickets Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Populated via AJAX -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Fetch Chart Data
+            $.ajax({
+                url: '/Analytics/GetSalesData',
+                type: 'GET',
+                success: function (data) {
+                    // Chart 1: Sales by Category
+                    var ctx1 = document.getElementById('salesByCategoryChart').getContext('2d');
+                    new Chart(ctx1, {
+                        type: 'pie',
+                        data: {
+                            labels: data.salesByCategory.map(x => x.category),
+                            datasets: [{
+                                data: data.salesByCategory.map(x => x.count),
+                                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+                            }]
+                        }
+                    });
+
+                    // Chart 2: Revenue per Month
+                    var ctx2 = document.getElementById('revenueChart').getContext('2d');
+                    new Chart(ctx2, {
+                        type: 'bar',
+                        data: {
+                            labels: data.revenuePerMonth.map(x => x.month),
+                            datasets: [{
+                                label: 'Revenue ($)',
+                                data: data.revenuePerMonth.map(x => x.revenue),
+                                backgroundColor: '#4BC0C0'
+                            }]
+                        },
+                        options: {
+                            scales: {
+                                y: { beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Fetch Top Events Table
+            $.ajax({
+                url: '/Analytics/GetTopEvents',
+                type: 'GET',
+                success: function (data) {
+                    var rows = '';
+                    $.each(data, function (i, item) {
+                        rows += '<tr>' +
+                            '<td>' + item.event + '</td>' +
+                            '<td>' + item.ticketsSold + '</td>' +
+                            '<td>$' + item.revenue.toFixed(2) + '</td>' +
+                            '</tr>';
+                    });
+                    $('#topEventsTable tbody').html(rows);
+                }
+            });
+        });
+    </script>
+}

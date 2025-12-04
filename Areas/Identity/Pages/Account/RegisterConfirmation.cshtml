@@ -1,0 +1,24 @@
+@page
+@model TicketingApp.Areas.Identity.Pages.Account.RegisterConfirmationModel
+
+@{
+    ViewData["Title"] = "Register confirmation";
+}
+
+<div class="container mt-5">
+    <h1 class="mb-3">Registration successful</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Email))
+    {
+        <p>
+            We sent a confirmation email to
+            <strong>@Model.Email</strong>.
+        </p>
+    }
+    else
+    {
+        <p>We sent a confirmation email to your address.</p>
+    }
+
+    <p>Please check your inbox (or the application logs) and click the confirmation link to activate your account.</p>
+</div>

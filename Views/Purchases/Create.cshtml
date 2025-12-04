@@ -1,0 +1,122 @@
+@model TicketingApp.Models.Purchase
+@{
+    ViewData["Title"] = "Buy Tickets";
+    var ev = (TicketingApp.Models.Event)ViewBag.Event;
+}
+
+<h2>Buy Tickets</h2>
+
+@if (ev != null)
+{
+    <div class="alert alert-secondary mb-3">
+        <strong>Event:</strong> @ev.Title <br/>
+        <strong>Date:</strong> @ev.Date.ToLocalTime().ToString("yyyy-MM-dd HH:mm") <br/>
+        <strong>Price:</strong> $<span id="ticketPrice">@ev.TicketPrice</span>  &nbsp;|&nbsp;
+        <strong>Available:</strong> <span id="availableTickets">@ev.AvailableTickets</span>
+    </div>
+}
+
+<form id="purchaseForm" asp-action="Create" asp-route-eventId="@(ev?.Id ?? Model.EventId)" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="EventId"/>
+
+    <div class="mb-3">
+        <label asp-for="GuestName" class="form-label"></label>
+        <input asp-for="GuestName" class="form-control" required />
+        <span asp-validation-for="GuestName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="GuestEmail" class="form-label"></label>
+        <input asp-for="GuestEmail" class="form-control" required />
+        <span asp-validation-for="GuestEmail" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Quantity" class="form-label"></label>
+        <input asp-for="Quantity" class="form-control" type="number" min="1" max="@ev?.AvailableTickets" value="1" id="quantityInput" />
+        <span asp-validation-for="Quantity" class="text-danger"></span>
+        <div id="lowStockWarning" class="text-danger fw-bold mt-1" style="display:none;">
+            <i class="fa-solid fa-triangle-exclamation"></i> Only <span id="remainingTickets"></span> tickets left!
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <h4>Total: $<span id="totalPrice">@ev?.TicketPrice</span></h4>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="btnPurchase">Purchase</button>
+    <a asp-controller="Events" asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Purchase Confirmed!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="fa-solid fa-circle-check fa-4x text-success mb-3"></i>
+                <p>Thank you for your purchase!</p>
+                <p>Redirecting you to your ticket...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial"/>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var price = parseFloat($("#ticketPrice").text());
+            var available = parseInt($("#availableTickets").text());
+
+            $("#quantityInput").on("input", function () {
+                var qty = parseInt($(this).val()) || 0;
+                var total = (qty * price).toFixed(2);
+                $("#totalPrice").text(total);
+
+                // Mock Cart Badge Update
+                if (qty > 0) {
+                    $("#cartBadge").text(qty).show();
+                } else {
+                    $("#cartBadge").hide();
+                }
+
+                // Low Stock Warning
+                var remaining = available - qty;
+                if (remaining < 10 && remaining >= 0) {
+                    $("#remainingTickets").text(remaining);
+                    $("#lowStockWarning").show();
+                } else {
+                    $("#lowStockWarning").hide();
+                }
+            });
+
+            $("#btnPurchase").click(function () {
+                if ($("#purchaseForm")[0].checkValidity()) {
+                    // Show Modal
+                    var modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+                    modal.show();
+
+                    // Confetti
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+
+                    // Submit after delay
+                    setTimeout(function () {
+                        $("#purchaseForm").submit();
+                    }, 2000);
+                } else {
+                    $("#purchaseForm")[0].reportValidity();
+                }
+            });
+        });
+    </script>
+}

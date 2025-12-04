@@ -1,0 +1,45 @@
+@model IEnumerable<TicketingApp.Models.Event>
+@{
+    ViewData["Title"] = "Events";
+}
+<h2>Events</h2>
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="input-group">
+        <input name="q" value="@ViewBag.Query" class="form-control" placeholder="Search by title or category..." />
+        <button class="btn btn-outline-success" type="submit">Search</button>
+    </div>
+</form>
+<p><a class="btn btn-primary" asp-action="Create">Create New Event</a></p>
+<div id="eventsContainer">
+    <partial name="_EventPartial" model="Model" />
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var delayTimer;
+            $('input[name="q"]').on('keyup', function () {
+                clearTimeout(delayTimer);
+                var query = $(this).val();
+                delayTimer = setTimeout(function () {
+                    $.ajax({
+                        url: '/Events',
+                        type: 'GET',
+                        data: { q: query },
+                        success: function (data) {
+                            $('#eventsContainer').html(data);
+                        },
+                        error: function () {
+                            console.log('Error fetching events');
+                        }
+                    });
+                }, 300); // Debounce
+            });
+            
+            // Prevent form submission on enter
+            $('form').on('submit', function(e) {
+                e.preventDefault();
+            });
+        });
+    </script>
+}    

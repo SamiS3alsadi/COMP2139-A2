@@ -1,0 +1,41 @@
+@model TicketingApp.Models.Event
+@{
+    ViewData["Title"] = "Event Details";
+}
+
+<h2>@Model.Title</h2>
+
+<p><b>Category:</b> @Model.Category</p>
+<p><b>Date:</b> @Model.Date.ToLocalTime()</p>
+<p><b>Ticket Price:</b> $@Model.TicketPrice</p>
+<p><b>Available Tickets:</b> @Model.AvailableTickets</p>
+<p><b>Created At:</b> @Model.CreatedAt.ToLocalTime()</p>
+
+<p>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+    <a asp-controller="Purchases" asp-action="Create" asp-route-eventId="@Model.Id" class="btn btn-success">Buy Tickets</a>
+    <button id="likeButton" class="btn btn-outline-primary" data-id="@Model.Id">
+        <i class="fa-regular fa-thumbs-up"></i> Like <span id="likeCount">@Model.Likes</span>
+    </button>
+</p>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#likeButton").click(function () {
+                var eventId = $(this).data("id");
+                $.ajax({
+                    url: '/Events/Like/' + eventId,
+                    type: 'POST',
+                    success: function (data) {
+                        $("#likeCount").text(data.likes);
+                        $("#likeButton").addClass("btn-primary").removeClass("btn-outline-primary");
+                    },
+                    error: function () {
+                        alert("Error liking event.");
+                    }
+                });
+            });
+        });
+    </script>
+}

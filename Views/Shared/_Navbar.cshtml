@@ -1,0 +1,86 @@
+@* Views/Shared/_Navbar.cshtml *@
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
+    <div class="container-fluid">
+        <!-- Brand -->
+        <a class="navbar-brand" asp-controller="Home1" asp-action="Index">
+            <i class="fa-solid fa-graduation-cap me-2"></i>
+            TicketingApp – Event Management
+        </a>
+
+        <!-- Mobile toggle -->
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#topNav"
+                aria-controls="topNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navbar content -->
+        <div class="collapse navbar-collapse" id="topNav">
+            <!-- Left side: main links -->
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link text-dark" asp-controller="Home1" asp-action="About">
+                        <i class="fa-regular fa-address-card"></i> About
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-dark" asp-controller="Events" asp-action="Index">
+                        <i class="fa-solid fa-calendar-days"></i> Events
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-dark" asp-controller="Purchases" asp-action="Index">
+                        <i class="fa-solid fa-receipt"></i> Purchases
+                    </a>
+                </li>
+
+                @* Only when logged in *@
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-controller="Dashboard" asp-action="Index">
+                            <i class="fa-solid fa-gauge"></i> My Dashboard
+                        </a>
+                    </li>
+                }
+
+                @* Only for Admin / Organizer *@
+                @if (User.IsInRole("Admin") || User.IsInRole("Organizer"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-controller="Analytics" asp-action="Index">
+                            <i class="fa-solid fa-chart-line"></i> Analytics
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            <!-- Center/right: search -->
+            <form class="d-flex me-3" asp-controller="Home1" asp-action="Search" method="get">
+                <input class="form-control me-2" type="search" name="query" placeholder="Search..." aria-label="Search" />
+                <select class="form-select me-2" name="type">
+                    <option value="Events">Events</option>
+                    <option value="Purchases">Purchases</option>
+                </select>
+                <button class="btn btn-outline-primary" type="submit">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+
+            <!-- Right side: cart + login/register -->
+            <div class="d-flex align-items-center">
+                <a class="nav-link text-dark me-3" href="#">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cartBadge" class="badge bg-danger" style="display:none;">0</span>
+                </a>
+
+                <div class="d-flex align-items-center">
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
